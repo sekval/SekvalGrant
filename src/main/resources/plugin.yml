@@ -1,0 +1,33 @@
+name: SekvalGrant
+version: 1.0
+main: me.sekval.SekvalGrant
+api-version: 1.21
+
+depend: [LuckPerms]
+
+commands:
+  sg:
+  grant:
+  token:
+
+permissions:
+  sekvalgrant.admin:
+    default: op
+
+  sekvalgrant.reload:
+    default: op
+
+  sekvalgrant.help:
+    default: true
+
+  sekvalgrant.grant:
+    default: true
+
+  sekvalgrant.token.give:
+    default: op
+
+  sekvalgrant.token.auto:
+    default: op
+
+  sekvalgrant.token.me:
+    default: true
