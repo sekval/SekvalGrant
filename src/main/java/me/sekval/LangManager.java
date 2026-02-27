@@ -27,6 +27,7 @@ public class LangManager {
     }
 
     public String get(String path) {
-        return lang.getString(path, "Missing message: " + path);
+        String msg = lang.getString(path, "Missing message: " + path);
+        return ColorUtil.color(msg);
     }
 }

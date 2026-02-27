@@ -1,20 +1,41 @@
-no-permission: "§cNot enough permissions."
+# ===============================
+#        SekvalGrant (EN)
+# ===============================
+
+no-permission: "§cYou don't have permission."
 player-not-found: "§cPlayer not found."
 group-not-found: "§cGroup not found in LuckPerms."
-group-not-in-config: "§cGroup not specified in config.yml."
+group-not-in-config: "§cGroup is not listed in config.yml."
+no-token: "§cYou don't have a token for this group."
+cannot-downgrade: "§cYou cannot grant a lower or equal group."
+already-has-group: "§cThe player already has this group or a higher one."
+
+# ===== Token =====
 token-balance-header: "§eYour tokens:"
-group-auto-upgraded: "§aGroup issued directly."
-group-auto-token-equal: "§eThe player already has this group. issued-token: "Issued token."
-group-auto-token-lower: "§eThe player already has a higher group. Issued token."
-no-token: "§cYou do not have a token for this group."
-already-has-group: "§cThe player already has this or a higher group."
-grant-success: "§a{player} received {group} from {giver}"
-token-given: "§aToken {group} issued to player {player}"
-reload: "§aPlagin reloaded."
-help-header: "§7========= § 6SekvalGrant §7========="
+token-given: "§aToken {group} has been given to {player}."
+temp-usage: "§eUsage: /token temp <player> <group> [30d 2h 3m 1s]"
+duration-invalid: "§cInvalid duration. Example: 30d 2h 3m 1s"
+token-temp-success-time: "§aTemporary group {group} has been given to {player} for {time}."
+# ===== Auto =====
+group-auto-upgraded: "§aGroup granted directly."
+group-auto-token-equal: "§ePlayer already has this group. Token granted."
+group-auto-token-lower: "§ePlayer already has a higher group. Token granted."
+
+# ===== Grant =====
+grant-success: "§a{player} received {group} from {giver}."
+you-received: "§aYou received {group} from {player}."
+
+# ===== System =====
+reload: "§aPlugin reloaded."
+
+# ===== Help =====
+help-header: "§7========= §6SekvalGrant §7========="
 help-footer: "§7==================================="
-help-grant: "§e• /grant <player> <group> §7- give the group the token "
-help-token-me: "§e• /token me §7- token balance"
-help-token-give: "§e• /token give <player> <group> §7- give the token"
-help-token-auto: "§e• /token auto <player> <group> §7- auto-issue"
-help-reload: "§e• /sg reload §7- restart the plugin"
+
+help-grant: "§e• /grant <player> <group> §7- grant a group using a token"
+help-grant-menu: "§e• /grant menu §7- open the grant GUI"
+help-token-me: "§e• /token me §7- check token balance"
+help-token-give: "§e• /token give <player> <group> §7- give a token"
+help-token-auto: "§e• /token auto <player> <group> §7- auto grant"
+help-token-temp: "§e• /token temp <player> <group> §7- temporary group"
+help-reload: "§e• /sg reload §7- reload the plugin"

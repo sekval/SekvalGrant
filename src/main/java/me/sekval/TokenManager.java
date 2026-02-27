@@ -10,9 +10,6 @@ import java.util.UUID;
 public class TokenManager {
 
     private final SekvalGrant plugin;
-    public void reload() {
-        config = YamlConfiguration.loadConfiguration(file);
-    }
     private File file;
     private FileConfiguration config;
 
@@ -33,6 +30,10 @@ public class TokenManager {
             }
         }
 
+        config = YamlConfiguration.loadConfiguration(file);
+    }
+
+    public void reload() {
         config = YamlConfiguration.loadConfiguration(file);
     }
 
