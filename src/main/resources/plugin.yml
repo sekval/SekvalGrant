@@ -1,0 +1,41 @@
+name: SekvalGrant
+version: 1.2.2
+main: me.sekval.SekvalGrant
+api-version: 1.2.2
+depend: [LuckPerms]
+
+commands:
+  sg:
+    description: SekvalGrant admin
+    usage: /sg help | /sg reload
+  grant:
+    description: Grant group or open menu
+    usage: /grant [menu|me] | /grant <player> <group>
+  token:
+    description: Token commands
+    usage: /token <give|auto|temp> <player> <group> [time]
+
+permissions:
+  sekvalgrant.admin:
+    default: op
+
+  sekvalgrant.reload:
+    default: op
+
+  sekvalgrant.menu:
+    default: true
+
+  sekvalgrant.grant:
+    default: true
+
+  sekvalgrant.token.give:
+    default: op
+
+  sekvalgrant.token.auto:
+    default: op
+
+  sekvalgrant.token.temp:
+    default: op
+  sekvalgrant.grant.me:
+    description: Allow /grant me (token balance)
+    default: true

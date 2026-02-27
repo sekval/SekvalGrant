@@ -1,0 +1,69 @@
+# ===============================
+#        SekvalGrant (RU)
+# ===============================
+
+no-permission: "§cНедостаточно прав."
+player-not-found: "§cИгрок не найден."
+group-not-found: "§cГруппа не найдена в LuckPerms."
+group-not-in-config: "§cГруппа не указана в config.yml."
+no-token: "§cУ тебя нет токена этой группы."
+cannot-downgrade: "§cНельзя выдать группу ниже или равную текущей."
+already-has-group: "§cИгрок уже имеет эту или более высокую группу."
+
+# ===== Token =====
+token-balance-header: "§eТвои токены:"
+token-given: "§aТокен {group} выдан игроку {player}."
+temp-usage: "§eИспользование: /token temp <player> <group> [30d 2h 3m 1s]"
+duration-invalid: "§cНеверная длительность. Пример: 30d 2h 3m 1s"
+token-temp-success: "§aВременная группа {group} выдана игроку {player} на {duration}."
+
+# ===== Auto =====
+group-auto-upgraded: "§aГруппа выдана напрямую."
+group-auto-token-equal: "§eУ игрока уже есть эта группа. Выдан токен."
+group-auto-token-lower: "§eУ игрока уже выше группа. Выдан токен."
+
+# ===== Grant =====
+grant-success: "§a{player} получил {group} от {giver}."
+you-received: "§aТы получил {group} от {player}."
+
+# ===== System =====
+reload: "§aПлагин перезагружен."
+
+# ===== Help =====
+help-header: "§7========= §6SekvalGrant §7========="
+help-footer: "§7==================================="
+
+help-grant: "§e• /grant <player> <group> §7- выдать группу за токен"
+help-grant-menu: "§e• /grant menu §7- открыть меню выдачи"
+help-token-me: "§e• /token me §7- баланс токенов"
+help-token-give: "§e• /token give <player> <group> §7- выдать токен"
+help-token-auto: "§e• /token auto <player> <group> §7- авто-выдача"
+help-token-temp: "§e• /token temp <player> <group> §7- временная группа"
+help-reload: "§e• /sg reload §7- перезагрузка плагина"
+
+time:
+  locale: "ru"
+  units:
+    day:
+      one: "день"
+      few: "дня"
+      many: "дней"
+      other: "дней"
+    hour:
+      one: "час"
+      few: "часа"
+      many: "часов"
+      other: "часов"
+    minute:
+      one: "минута"
+      few: "минуты"
+      many: "минут"
+      other: "минут"
+    second:
+      one: "секунда"
+      few: "секунды"
+      many: "секунд"
+      other: "секунд"
+usage-grant: "§eИспользование: §f/grant [menu|me] §7или §f/grant <игрок> <группа>"
+usage-token: "§eИспользование: §f/token <give|auto|temp> <игрок> <группа> [время]"
+help-grant-me: "§e• /grant me §7- баланс токенов"
