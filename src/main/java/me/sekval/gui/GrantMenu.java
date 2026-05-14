@@ -1,5 +1,6 @@
 package me.sekval.gui;
 
+import me.sekval.SekvalGrant;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -17,10 +18,9 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import me.sekval.SekvalGrant;
-import me.sekval.utils.ColorUtil;
 
 public class GrantMenu {
 
@@ -29,30 +29,18 @@ public class GrantMenu {
     private final NamespacedKey KEY_GROUP;
     private final NamespacedKey KEY_TARGET;
 
-    private static final int INV_SIZE = 54;
+    private static final int DEFAULT_INV_SIZE = 54;
 
-    // Контент: 4 строки по 7 слотов (рамка по краям)
-    private static final int[] CONTENT_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16,
-            19, 20, 21, 22, 23, 24, 25,
-            28, 29, 30, 31, 32, 33, 34,
-            37, 38, 39, 40, 41, 42, 43
-    };
-
-    private static final int SLOT_PREV = 45;
-    private static final int SLOT_BACK = 49;
-    private static final int SLOT_NEXT = 53;
-
+    // Для динамических строк (с токенами/именами) — без кэша,
+    // чтобы не раздувать кеш тысячами уникальных строк.
     private final MiniMessage mm = MiniMessage.miniMessage();
 
-    // ВАЖНО: парсим уже §-цвета (+ hex)
     private final LegacyComponentSerializer legacySection =
             LegacyComponentSerializer.builder()
                     .character('§')
                     .hexColors()
                     .build();
 
-    // Поддержка legacy hex "&#RRGGBB"
     private static final Pattern AMP_HEX = Pattern.compile("(?i)&\\#([0-9a-f]{6})");
 
     public GrantMenu(SekvalGrant plugin) {
@@ -65,59 +53,76 @@ public class GrantMenu {
 
     public void openGroupMenu(Player player, int page) {
         List<String> groups = plugin.getGroupPriority();
-        int totalPages = pages(groups.size(), CONTENT_SLOTS.length);
+        int[] contentSlots = getSlots("groups.content-slots");
+        int totalPages = pages(groups.size(), contentSlots.length);
         page = clamp(page, 1, Math.max(1, totalPages));
 
-        Component title = parseText(plugin.getConfig().getString(
-                "gui.groups.title",
-                "<gold>SekvalGrant</gold><dark_gray> | </dark_gray><white>Выбор привилегии</white>"
-        ));
+        String titleRaw = plugin.getGui().get().getString(
+                "groups.title",
+                plugin.getConfig().getString("gui.groups.title", "§6SekvalGrant §8| §fВыбор привилегии")
+        );
+
+        // title — статичный из конфига, можно кэшировать
+        Component title = plugin.getGui().parseTextCached(titleRaw);
+
+        int size = plugin.getGui().get().getInt("groups.size", DEFAULT_INV_SIZE);
 
         Inventory inv = Bukkit.createInventory(
                 new SgGuiHolder(GuiType.GROUPS, page, null),
-                INV_SIZE,
+                size,
                 title
         );
 
-        decorate(inv);
-        placeNav(inv, page, totalPages, false);
+        decorate(inv, "groups");
+        placeNav(inv, "groups", page, totalPages, false);
 
         QueryOptions qo = getQueryOptions(player);
 
-        int from = (page - 1) * CONTENT_SLOTS.length;
-        int to = Math.min(from + CONTENT_SLOTS.length, groups.size());
+        int from = (page - 1) * contentSlots.length;
+        int to = Math.min(from + contentSlots.length, groups.size());
 
         int idx = 0;
+        var allTokens = plugin.getTokenManager().getAllTokens(player.getUniqueId());
         for (int i = from; i < to; i++) {
             String groupName = groups.get(i);
+            int tokens = allTokens.isEmpty()
+                    ? plugin.getTokenManager().getTokens(player.getUniqueId(), groupName)
+                    : allTokens.getOrDefault(groupName, 0);
 
-            int tokens = plugin.getTokenManager().getTokens(player.getUniqueId(), groupName);
+            String matHas = plugin.getGui().get().getString("groups.dynamic.group-item.material-has", "EMERALD");
+            String matEmpty = plugin.getGui().get().getString("groups.dynamic.group-item.material-empty", "GRAY_DYE");
 
-            Material mat = tokens > 0 ? Material.EMERALD : Material.GRAY_DYE;
+            Material mat = safeMaterial(tokens > 0 ? matHas : matEmpty, Material.GRAY_DYE);
+
             int stackAmount = Math.max(1, Math.min(64, tokens));
             ItemStack item = new ItemStack(mat, stackAmount);
 
             ItemMeta meta = item.getItemMeta();
 
-            // Название — prefix группы (MiniMessage/legacy/hex)
-            Component display = getGroupPrefixComponentOrName(groupName, qo);
-            meta.displayName(display);
+            Component prefix = getGroupPrefixComponentOrName(groupName, qo);
 
-            // Lore
-            List<Component> lore = new ArrayList<>();
-            lore.add(parseText("<gray>Группа: </gray><white>" + escapeMini(groupName) + "</white>"));
-            lore.add(parseText("<gray>Токенов: </gray><white>" + tokens + "</white>"));
-            lore.add(Component.empty());
-            lore.add(tokens > 0
-                    ? parseText("<yellow>Нажми, чтобы выбрать игрока</yellow>")
-                    : parseText("<red>Нет токенов</red>"));
+            String nameTpl = plugin.getGui().get().getString("groups.dynamic.group-item.name", "{group_prefix}");
+            String hint = tokens > 0 ? "§eНажми, чтобы выбрать игрока" : "§cНет токенов";
+
+            // динамика — парсим без кэша
+            meta.displayName(parseTextDynamic(applyVars(nameTpl, groupName, null, tokens, prefix)
+                    .replace("{hint}", hint)));
+
+            List<String> loreTpl = plugin.getGui().get().getStringList("groups.dynamic.group-item.lore");
+            if (loreTpl == null || loreTpl.isEmpty()) {
+                loreTpl = List.of("§7Группа: §f{group}", "§7Токенов: §f{tokens}", "", "{hint}");
+            }
+            List<Component> lore = new ArrayList<>(loreTpl.size());
+            for (String line : loreTpl) {
+                lore.add(parseTextDynamic(applyVars(line, groupName, null, tokens, prefix).replace("{hint}", hint)));
+            }
             meta.lore(lore);
 
-            // Важно: реальная группа хранится в PDC (потому что displayName теперь prefix)
+            // реальная группа хранится в PDC
             meta.getPersistentDataContainer().set(KEY_GROUP, PersistentDataType.STRING, groupName);
 
             item.setItemMeta(meta);
-            inv.setItem(CONTENT_SLOTS[idx++], item);
+            inv.setItem(contentSlots[idx++], item);
         }
 
         player.openInventory(inv);
@@ -127,47 +132,81 @@ public class GrantMenu {
 
         List<Player> players = new ArrayList<>();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (!p.equals(giver)) players.add(p);
+            if (p.equals(giver)) continue;
+
+            // ВАЖНО: используем кэш (быстро, без дерганья storage)
+            if (!plugin.getTokenManager().isGiftsEnabledCached(p.getUniqueId())) continue;
+
+            players.add(p);
         }
 
-        int totalPages = pages(players.size(), CONTENT_SLOTS.length);
+        int[] contentSlots = getSlots("players.content-slots");
+        int totalPages = pages(players.size(), contentSlots.length);
         page = clamp(page, 1, Math.max(1, totalPages));
 
-        Component title = parseText(plugin.getConfig().getString(
-                "gui.players.title",
-                "<gold>SekvalGrant</gold><dark_gray> | </dark_gray><white>Выбор игрока</white>"
-        ));
+        String titleRaw = plugin.getGui().get().getString(
+                "players.title",
+                plugin.getConfig().getString("gui.players.title", "§6SekvalGrant §8| §fВыбор игрока")
+        );
+
+        // title — статичный из конфига, можно кэшировать
+        Component title = plugin.getGui().parseTextCached(titleRaw);
+
+        int size = plugin.getGui().get().getInt("players.size", DEFAULT_INV_SIZE);
 
         Inventory inv = Bukkit.createInventory(
                 new SgGuiHolder(GuiType.PLAYERS, page, groupName),
-                INV_SIZE,
+                size,
                 title
         );
 
-        decorate(inv);
-        placeNav(inv, page, totalPages, true);
+        decorate(inv, "players");
+        placeNav(inv, "players", page, totalPages, true);
 
-        int from = (page - 1) * CONTENT_SLOTS.length;
-        int to = Math.min(from + CONTENT_SLOTS.length, players.size());
+        int from = (page - 1) * contentSlots.length;
+        int to = Math.min(from + contentSlots.length, players.size());
 
         int idx = 0;
         for (int i = from; i < to; i++) {
             Player target = players.get(i);
 
-            ItemStack head = new ItemStack(Material.PLAYER_HEAD, 1);
-            var meta = (org.bukkit.inventory.meta.SkullMeta) head.getItemMeta();
+            // Динамический предмет (голова игрока) — не кэшируем целиком
+            String matStr = plugin.getGui().get().getString("players.dynamic.player-item.material", "PLAYER_HEAD");
 
-            meta.setOwningPlayer(target);
-            meta.displayName(parseText("<yellow>" + escapeMini(target.getName()) + "</yellow>"));
+            ItemStack head;
+            if (matStr != null && matStr.startsWith("basehead-")) {
+                head = plugin.getGui().itemFromMaterialString(matStr, 1);
+            } else {
+                head = new ItemStack(safeMaterial(matStr, Material.PLAYER_HEAD), 1);
+            }
 
-            List<Component> lore = new ArrayList<>();
-            lore.add(parseText("<gray>Выдать: </gray><green>" + escapeMini(groupName) + "</green>"));
-            meta.lore(lore);
+            ItemMeta meta = head.getItemMeta();
+            if (meta instanceof org.bukkit.inventory.meta.SkullMeta sm) {
+                sm.setOwningPlayer(target);
+                meta = sm;
+            }
+
+            String nameTpl = plugin.getGui().get().getString("players.dynamic.player-item.name", "§e{player}");
+
+            meta.displayName(parseTextDynamic(nameTpl
+                    .replace("{player}", escapeMini(target.getName()))
+                    .replace("{group}", escapeMini(groupName))));
+
+            List<String> loreTpl = plugin.getGui().get().getStringList("players.dynamic.player-item.lore");
+            if (loreTpl != null && !loreTpl.isEmpty()) {
+                List<Component> lore = new ArrayList<>(loreTpl.size());
+                for (String line : loreTpl) {
+                    lore.add(parseTextDynamic(line
+                            .replace("{player}", escapeMini(target.getName()))
+                            .replace("{group}", escapeMini(groupName))));
+                }
+                meta.lore(lore);
+            }
 
             meta.getPersistentDataContainer().set(KEY_TARGET, PersistentDataType.STRING, target.getName());
 
             head.setItemMeta(meta);
-            inv.setItem(CONTENT_SLOTS[idx++], head);
+            inv.setItem(contentSlots[idx++], head);
         }
 
         giver.openInventory(inv);
@@ -175,22 +214,21 @@ public class GrantMenu {
 
     // ===================== TEXT HELPERS =====================
 
-    private Component parseText(String text) {
+    private Component parseTextDynamic(String text) {
         if (text == null) return Component.empty();
 
-        // MiniMessage путь (если реально используются теги)
+        // MiniMessage
         if (looksLikeMiniMessage(text)) {
             return mm.deserialize(text);
         }
 
-        // Legacy путь: &#RRGGBB + &a -> всё в §..., потом legacySection
-        String s = ampHexToSection(text);                 // &# -> §x...
-        s = ChatColor.translateAlternateColorCodes('&', s); // & -> §
+        // Legacy: &#RRGGBB + &a -> всё в §..., потом legacySection
+        String s = ampHexToSection(text);
+        s = ChatColor.translateAlternateColorCodes('&', s);
         return legacySection.deserialize(s);
     }
 
     private boolean looksLikeMiniMessage(String s) {
-        // эвристика: есть теги <...>
         return s.contains("<") && s.contains(">");
     }
 
@@ -211,8 +249,7 @@ public class GrantMenu {
     }
 
     private String escapeMini(String s) {
-        // чтобы имена/группы не ломали MiniMessage
-        return s.replace("<", "\\<").replace(">", "\\>");
+        return s == null ? "" : s.replace("<", "\\<").replace(">", "\\>");
     }
 
     // ===================== LUCKPERMS PREFIX =====================
@@ -224,57 +261,85 @@ public class GrantMenu {
 
     private Component getGroupPrefixComponentOrName(String groupName, QueryOptions qo) {
         Group g = plugin.getLuckPerms().getGroupManager().getGroup(groupName);
-        if (g == null) return parseText("<green>" + escapeMini(groupName) + "</green>");
+        if (g == null) return parseTextDynamic("<green>" + escapeMini(groupName) + "</green>");
 
         String prefix = g.getCachedData().getMetaData(qo).getPrefix();
 
         if (prefix == null || prefix.isBlank()) {
-            return parseText("<green>" + escapeMini(groupName) + "</green>");
+            return parseTextDynamic("<green>" + escapeMini(groupName) + "</green>");
         }
 
-        // prefix может быть:
-        //  - MiniMessage: "<gradient:#ff0000:#00ff00>[VIP]</gradient>"
-        //  - legacy: "&a[VIP]" / "&#ff55ff[VIP]" / "§a[VIP]"
-        return parseText(prefix);
+        // prefix может быть MiniMessage или legacy
+        return parseTextDynamic(prefix);
     }
 
     // ===================== GUI DECORATION / NAV =====================
 
-    private void decorate(Inventory inv) {
-        Material frameMat = Material.valueOf(plugin.getConfig().getString("gui.frame.material", "BLACK_STAINED_GLASS_PANE"));
-        String frameName = plugin.getConfig().getString("gui.frame.name", " ");
+    private void decorate(Inventory inv, String menuPath) {
+        var gui = plugin.getGui().get();
 
-        ItemStack frame = new ItemStack(frameMat, 1);
-        ItemMeta fm = frame.getItemMeta();
-        fm.displayName(parseText(frameName));
-        frame.setItemMeta(fm);
+        // frame item кэшируем через GuiConfigManager (material/name/lore)
+        ItemStack frame = plugin.getGui().getItemCached(menuPath + ".items.frame", 1);
 
-        // верхняя и нижняя строки
-        for (int i = 0; i < 9; i++) inv.setItem(i, frame);
-        for (int i = 45; i < 54; i++) inv.setItem(i, frame);
+        // slots list остаётся настраиваемым как раньше
+        List<Integer> slots = gui.getIntegerList(menuPath + ".items.frame.slots");
+        if (slots == null || slots.isEmpty()) {
+            // fallback classic frame
+            for (int i = 0; i < 9; i++) inv.setItem(i, frame);
+            for (int i = inv.getSize() - 9; i < inv.getSize(); i++) inv.setItem(i, frame);
+            return;
+        }
 
-        // боковые рамки
-        for (int r = 1; r <= 4; r++) {
-            inv.setItem(r * 9, frame);
-            inv.setItem(r * 9 + 8, frame);
+        for (Integer s : slots) {
+            if (s != null && s >= 0 && s < inv.getSize()) inv.setItem(s, frame);
         }
     }
 
-    private void placeNav(Inventory inv, int page, int totalPages, boolean showBack) {
-        if (page > 1) inv.setItem(SLOT_PREV, button("gui.buttons.prev"));
-        if (page < totalPages) inv.setItem(SLOT_NEXT, button("gui.buttons.next"));
-        if (showBack) inv.setItem(SLOT_BACK, button("gui.buttons.back"));
+    private void placeNav(Inventory inv, String menuPath, int page, int totalPages, boolean showBack) {
+        if (page > 1) placeButton(inv, menuPath + ".items.prev");
+        if (page < totalPages) placeButton(inv, menuPath + ".items.next");
+        if (showBack) placeButton(inv, menuPath + ".items.back");
     }
 
-    private ItemStack button(String basePath) {
-        Material mat = Material.valueOf(plugin.getConfig().getString(basePath + ".material", "ARROW"));
-        String name = plugin.getConfig().getString(basePath + ".name", "<yellow>Button</yellow>");
+    private void placeButton(Inventory inv, String path) {
+        var gui = plugin.getGui().get();
+        if (!gui.isConfigurationSection(path)) return;
 
-        ItemStack it = new ItemStack(mat, 1);
-        ItemMeta meta = it.getItemMeta();
-        meta.displayName(parseText(name));
-        it.setItemMeta(meta);
-        return it;
+        int slot = gui.getInt(path + ".slot", -1);
+        if (slot < 0 || slot >= inv.getSize()) return;
+
+        // button item кэшируем (material/name/lore)
+        ItemStack it = plugin.getGui().getItemCached(path, 1);
+        inv.setItem(slot, it);
+    }
+
+    private int[] getSlots(String path) {
+        List<Integer> list = plugin.getGui().get().getIntegerList(path);
+        if (list == null || list.isEmpty()) {
+            return new int[]{10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
+        }
+        int[] out = new int[list.size()];
+        for (int i = 0; i < list.size(); i++) out[i] = list.get(i);
+        return out;
+    }
+
+    private String applyVars(String text, String group, String player, int tokens, Component groupPrefix) {
+        if (text == null) return "";
+        String prefixLegacy = legacySection.serialize(groupPrefix == null ? Component.empty() : groupPrefix);
+        return text
+                .replace("{group}", escapeMini(group))
+                .replace("{player}", escapeMini(player))
+                .replace("{tokens}", String.valueOf(tokens))
+                .replace("{group_prefix}", prefixLegacy);
+    }
+
+    private Material safeMaterial(String name, Material fallback) {
+        if (name == null || name.isBlank()) return fallback;
+        try {
+            return Material.valueOf(name.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            return fallback;
+        }
     }
 
     // ===================== MATH =====================

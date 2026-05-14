@@ -13,7 +13,7 @@ already-has-group: "§cИгрок уже имеет эту или более в�
 # ===== Token =====
 token-balance-header: "§eТвои токены:"
 token-given: "§aТокен {group} выдан игроку {player}."
-temp-usage: "§eИспользование: /token temp <player> <group> [30d 2h 3m 1s]"
+temp-usage: "§eИспользование: /token temp <игрок> <группа> [30d 2h 3m 1s]"
 duration-invalid: "§cНеверная длительность. Пример: 30d 2h 3m 1s"
 token-temp-success: "§aВременная группа {group} выдана игроку {player} на {duration}."
 
@@ -26,20 +26,34 @@ group-auto-token-lower: "§eУ игрока уже выше группа. Выд
 grant-success: "§a{player} получил {group} от {giver}."
 you-received: "§aТы получил {group} от {player}."
 
+# ===== Toggle gifts =====
+toggle-now-on: "§aПолучение подарков: §2ВКЛ"
+toggle-now-off: "§aПолучение подарков: §cВЫКЛ"
+target-toggle-off: "§cЭтот игрок отключил получение подарков."
+usage-gant: "§eИспользование: §f/gant toggle"
+
 # ===== System =====
 reload: "§aПлагин перезагружен."
 
 # ===== Help =====
 help-header: "§7========= §6SekvalGrant §7========="
-help-footer: "§7==================================="
+help-footer: "§7=============================="
 
-help-grant: "§e• /grant <player> <group> §7- выдать группу за токен"
+help-grant: "§e• /grant <игрок> <группа> §7- подарить группу за токен"
 help-grant-menu: "§e• /grant menu §7- открыть меню выдачи"
-help-token-me: "§e• /token me §7- баланс токенов"
-help-token-give: "§e• /token give <player> <group> §7- выдать токен"
-help-token-auto: "§e• /token auto <player> <group> §7- авто-выдача"
-help-token-temp: "§e• /token temp <player> <group> §7- временная группа"
-help-reload: "§e• /sg reload §7- перезагрузка плагина"
+help-take-me: "&e• /grant me <группа> &7— активировать токен себе"
+
+help-toggle: "&e• /grant toggle &7— вкл/выкл получение подарков"
+
+help-token-give: "&e• /token give <игрок> <группа> &7— выдать 1 токен"
+help-token-auto: "&e• /token auto <игрок> <группа> <сек> &7— авто-выдача c проверкой"
+help-token-temp: "&e• /token temp <игрок> <группа> <сек> &7— временные токены"
+
+help-token-set: "&e• /token set <игрок> <группа> <кол-во> &7— установить токены"
+help-token-add: "&e• /token add <игрок> <группа> <кол-во> &7— добавить токены"
+help-token-take: "&e• /token take <игрок> <группа> <кол-во> &7— забрать токены"
+
+help-reload: "§e• /sg reload §7- перезагрузить плагин"
 
 time:
   locale: "ru"
@@ -65,5 +79,12 @@ time:
       many: "секунд"
       other: "секунд"
 usage-grant: "§eИспользование: §f/grant [menu|me] §7или §f/grant <игрок> <группа>"
-usage-token: "§eИспользование: §f/token <give|auto|temp> <игрок> <группа> [время]"
+usage-token: "§eИспользование: §f/token <give|auto|temp|set|add|take> <игрок> <группа> [кол-во/время]"
 help-grant-me: "§e• /grant me §7- баланс токенов"
+invalid-number: "&cНеверное число."
+not-enough-tokens: "&cУ игрока {player} недостаточно токенов для группы {group}."
+token-set: "&aТокены установлены: игрок &e{player}&a, группа &e{group}&a, количество &e{amount}&a."
+token-added: "&aТокены добавлены: игрок &e{player}&a, группа &e{group}&a, добавлено &e{amount}&a."
+token-taken: "&aТокены забраны: игрок &e{player}&a, группа &e{group}&a, забрано &e{amount}&a."
+toggle-disabled-receiver: "&cИгрок отключил получение подарков."
+toggle-off: "&cИгрок отключил получение подарков."

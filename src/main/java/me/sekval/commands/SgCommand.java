@@ -31,7 +31,9 @@ public class SgCommand implements CommandExecutor {
         if (sender.hasPermission("sekvalgrant.grant.me")) {
             sender.sendMessage(plugin.getLang().get("help-grant-me"));
         }
-
+        if (sender.hasPermission("sekvalgrant.grant.toggle") || sender.hasPermission("sekvalgrant.toggle")){
+            sender.sendMessage(plugin.getLang().get("help-toggle"));
+        }
         // Token-команды считаем админскими
         if (sender.hasPermission("sekvalgrant.token.give")) {
             sender.sendMessage(plugin.getLang().get("help-token-give"));
@@ -42,6 +44,19 @@ public class SgCommand implements CommandExecutor {
         if (sender.hasPermission("sekvalgrant.token.temp")) {
             sender.sendMessage(plugin.getLang().get("help-token-temp"));
         }
+
+        if (sender.hasPermission("sekvalgrant.token.set")){
+            sender.sendMessage(plugin.getLang().get("help-token-set"));
+        }
+
+        if (sender.hasPermission("sekvalgrant.token.add")){
+            sender.sendMessage(plugin.getLang().get("help-token-add"));
+        }
+
+        if (sender.hasPermission("sekvalgrant.token.take")){
+                sender.sendMessage(plugin.getLang().get("help-token-take"));
+        }
+
         if (sender.hasPermission("sekvalgrant.reload")) {
             sender.sendMessage(plugin.getLang().get("help-reload"));
         }

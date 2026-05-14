@@ -1,8 +1,11 @@
 name: SekvalGrant
-version: 1.2.2
+version: 1.2.1
 main: me.sekval.SekvalGrant
-api-version: 1.2.2
+# IMPORTANT: must be a Minecraft API version (1.13+ format)
+# to avoid legacy material conversion (Commodore) on Paper 1.21+
+api-version: '1.21'
 depend: [LuckPerms]
+softdepend: [PlaceholderAPI]
 
 commands:
   sg:
@@ -11,9 +14,12 @@ commands:
   grant:
     description: Grant group or open menu
     usage: /grant [menu|me] | /grant <player> <group>
+  gant:
+    description: Toggle receiving gifts
+    usage: /gant toggle
   token:
     description: Token commands
-    usage: /token <give|auto|temp> <player> <group> [time]
+    usage: /token <give|auto|temp|set|add|take> <player> <group> [amount/time]
 
 permissions:
   sekvalgrant.admin:
@@ -36,6 +42,23 @@ permissions:
 
   sekvalgrant.token.temp:
     default: op
+
+  sekvalgrant.token.set:
+    default: op
+
+  sekvalgrant.token.add:
+    default: op
+
+  sekvalgrant.token.take:
+    default: op
   sekvalgrant.grant.me:
     description: Allow /grant me (token balance)
+    default: true
+
+  sekvalgrant.toggle:
+    description: Allow /gant toggle
+    default: true
+
+  sekvalgrant.grant.toggle:
+    description: Allow /grant toggle (alias of /gant toggle)
     default: true

@@ -68,6 +68,27 @@ public class GrantCommand implements CommandExecutor {
             return true;
         }
 
+        // /grant toggle -> вкл/выкл получение подарков (алиас к /gant toggle)
+        if (args.length >= 1 && args[0].equalsIgnoreCase("toggle")) {
+
+            if (!(player.hasPermission("sekvalgrant.toggle") || player.hasPermission("sekvalgrant.grant.toggle"))) {
+                player.sendMessage(plugin.getLang().get("no-permission"));
+                return true;
+            }
+
+            if (args.length != 1) {
+                // не даём воспринимать toggle как ник
+                player.sendMessage(plugin.getLang().get("usage-gant"));
+                return true;
+            }
+
+            boolean enabled = plugin.getTokenManager().toggleGifts(player.getUniqueId());
+            player.sendMessage(enabled
+                    ? plugin.getLang().get("toggle-now-on")
+                    : plugin.getLang().get("toggle-now-off"));
+            return true;
+        }
+
         // /grant <player> <group>
         if (args.length != 2) {
             player.sendMessage(plugin.getLang().get("usage-grant"));
@@ -84,6 +105,11 @@ public class GrantCommand implements CommandExecutor {
 
         if (target == null) {
             player.sendMessage(plugin.getLang().get("player-not-found"));
+            return true;
+        }
+
+        if (!plugin.getTokenManager().isGiftsEnabled(target.getUniqueId())) {
+            player.sendMessage(plugin.getLang().get("target-toggle-off"));
             return true;
         }
 
@@ -163,6 +189,9 @@ public class GrantCommand implements CommandExecutor {
 
             // Сохраняем в LuckPerms (async)
             plugin.getLuckPerms().getUserManager().saveUser(targetUser);
+
+            // Статистика (сколько раз дарили)
+            plugin.getTokenManager().addGrantSize(player.getUniqueId(), groupName, 1);
 
             // Лог в консоль
             plugin.logGrant(player.getName(), target.getName(), groupName, "COMMAND");

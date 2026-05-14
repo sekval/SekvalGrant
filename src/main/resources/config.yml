@@ -10,6 +10,21 @@
 
 lang: ru
 
+# Premium storage settings
+# storage.type: YAML | SQL
+# storage.key: UUID | NAME
+storage:
+  type: YAML
+  key: UUID
+  sql:
+    # Examples:
+    # MySQL: "jdbc:mysql://localhost:3306/minecraft?useSSL=false&allowPublicKeyRetrieval=true"
+    # SQLite: "jdbc:sqlite:plugins/SekvalGrant/data.db"
+    url: "jdbc:sqlite:plugins/SekvalGrant/data.db"
+    user: "root"
+    password: ""
+    table-prefix: "sg_"
+
 
 aliases:
   grant:
@@ -49,5 +64,7 @@ gui:
     back:
       material: BARRIER
       name: "§cНазад"
+
+# GUI is now configurable in gui.yml (Premium). The section above is kept for compatibility.
 
 

@@ -197,6 +197,139 @@ public class TokenCommand implements CommandExecutor {
             return true;
         }
 
+
+// ===== token set <player> <group> <amount> =====
+if (args.length == 4 && args[0].equalsIgnoreCase("set")) {
+
+    if (!sender.hasPermission("sekvalgrant.token.set")) {
+        sender.sendMessage(plugin.getLang().get("no-permission"));
+        return true;
+    }
+
+    var target = Bukkit.getOfflinePlayer(args[1]);
+    if ((target == null) || (!target.isOnline() && !target.hasPlayedBefore())) {
+        sender.sendMessage(plugin.getLang().get("player-not-found"));
+        return true;
+    }
+
+    String groupName = args[2].toLowerCase();
+    Group group = plugin.getLuckPerms().getGroupManager().getGroup(groupName);
+    if (group == null) {
+        sender.sendMessage(plugin.getLang().get("group-not-found"));
+        return true;
+    }
+
+    int amount;
+    try {
+        amount = Integer.parseInt(args[3]);
+    } catch (NumberFormatException e) {
+        sender.sendMessage(plugin.getLang().get("invalid-number"));
+        return true;
+    }
+    if (amount < 0) amount = 0;
+
+    plugin.getTokenManager().setTokens(target.getUniqueId(), groupName, amount);
+
+    sender.sendMessage(plugin.getLang().get("token-set")
+            .replace("{player}", target.getName() == null ? args[1] : target.getName())
+            .replace("{group}", groupName)
+            .replace("{amount}", String.valueOf(amount)));
+
+    return true;
+}
+
+// ===== token add <player> <group> <amount> =====
+if (args.length == 4 && args[0].equalsIgnoreCase("add")) {
+
+    if (!sender.hasPermission("sekvalgrant.token.add")) {
+        sender.sendMessage(plugin.getLang().get("no-permission"));
+        return true;
+    }
+
+    var target = Bukkit.getOfflinePlayer(args[1]);
+    if ((target == null) || (!target.isOnline() && !target.hasPlayedBefore())) {
+        sender.sendMessage(plugin.getLang().get("player-not-found"));
+        return true;
+    }
+
+    String groupName = args[2].toLowerCase();
+    Group group = plugin.getLuckPerms().getGroupManager().getGroup(groupName);
+    if (group == null) {
+        sender.sendMessage(plugin.getLang().get("group-not-found"));
+        return true;
+    }
+
+    int amount;
+    try {
+        amount = Integer.parseInt(args[3]);
+    } catch (NumberFormatException e) {
+        sender.sendMessage(plugin.getLang().get("invalid-number"));
+        return true;
+    }
+    if (amount <= 0) {
+        sender.sendMessage(plugin.getLang().get("invalid-number"));
+        return true;
+    }
+
+    plugin.getTokenManager().addToken(target.getUniqueId(), groupName, amount);
+
+    sender.sendMessage(plugin.getLang().get("token-added")
+            .replace("{player}", target.getName() == null ? args[1] : target.getName())
+            .replace("{group}", groupName)
+            .replace("{amount}", String.valueOf(amount)));
+
+    return true;
+}
+
+// ===== token take <player> <group> <amount> =====
+if (args.length == 4 && args[0].equalsIgnoreCase("take")) {
+
+    if (!sender.hasPermission("sekvalgrant.token.take")) {
+        sender.sendMessage(plugin.getLang().get("no-permission"));
+        return true;
+    }
+
+    var target = Bukkit.getOfflinePlayer(args[1]);
+    if ((target == null) || (!target.isOnline() && !target.hasPlayedBefore())) {
+        sender.sendMessage(plugin.getLang().get("player-not-found"));
+        return true;
+    }
+
+    String groupName = args[2].toLowerCase();
+    Group group = plugin.getLuckPerms().getGroupManager().getGroup(groupName);
+    if (group == null) {
+        sender.sendMessage(plugin.getLang().get("group-not-found"));
+        return true;
+    }
+
+    int amount;
+    try {
+        amount = Integer.parseInt(args[3]);
+    } catch (NumberFormatException e) {
+        sender.sendMessage(plugin.getLang().get("invalid-number"));
+        return true;
+    }
+    if (amount <= 0) {
+        sender.sendMessage(plugin.getLang().get("invalid-number"));
+        return true;
+    }
+
+    boolean ok = plugin.getTokenManager().takeToken(target.getUniqueId(), groupName, amount);
+    if (!ok) {
+        sender.sendMessage(plugin.getLang().get("not-enough-tokens")
+                .replace("{player}", target.getName() == null ? args[1] : target.getName())
+                .replace("{group}", groupName));
+        return true;
+    }
+
+    sender.sendMessage(plugin.getLang().get("token-taken")
+            .replace("{player}", target.getName() == null ? args[1] : target.getName())
+            .replace("{group}", groupName)
+            .replace("{amount}", String.valueOf(amount)));
+
+    return true;
+}
+
         sender.sendMessage(plugin.getLang().get("usage-token"));
         return true;
     }

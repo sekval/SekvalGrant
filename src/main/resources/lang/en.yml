@@ -25,20 +25,34 @@ group-auto-token-lower: "§ePlayer already has a higher group. Token granted."
 grant-success: "§a{player} received {group} from {giver}."
 you-received: "§aYou received {group} from {player}."
 
+# ===== Toggle gifts =====
+toggle-now-on: "§aReceiving gifts: §2ON"
+toggle-now-off: "§aReceiving gifts: §cOFF"
+target-toggle-off: "§cThis player disabled receiving gifts."
+usage-gant: "§eUsage: §f/gant toggle"
+
 # ===== System =====
 reload: "§aPlugin reloaded."
 
 # ===== Help =====
 help-header: "§7========= §6SekvalGrant §7========="
-help-footer: "§7==================================="
+help-footer: "§7=============================="
 
 help-grant: "§e• /grant <player> <group> §7- grant a group using a token"
-help-grant-menu: "§e• /grant menu §7- open the grant GUI"
-help-token-me: "§e• /token me §7- check token balance"
-help-token-give: "§e• /token give <player> <group> §7- give a token"
-help-token-auto: "§e• /token auto <player> <group> §7- auto grant"
-help-token-temp: "§e• /token temp <player> <group> §7- temporary group"
-help-reload: "§e• /sg reload §7- reload the plugin"
+help-grant-menu: "§e• /grant menu §7- open grant menu"
+help-token-me: "§e• /grant me <group> §7- activate a token for yourself"
+
+help-toggle: "§e• /grant toggle §7- enable/disable receiving gifts"
+
+help-token-give: "§e• /token give <player> <group> §7- give 1 token"
+help-token-auto: "§e• /token auto <player> <group> <sec> §7- auto-delivery with verification"
+help-token-temp: "§e• /token temp <player> <group> <sec> §7- temporary tokens"
+
+help-token-set: "§e• /token set <player> <group> <amount> §7- set tokens"
+help-token-add: "§e• /token add <player> <group> <amount> §7- add tokens"
+help-token-take: "§e• /token take <player> <group> <amount> §7- remove tokens"
+
+help-reload: "§e• /sg reload §7- reload plugin"
 
 time:
   locale: "en"
@@ -56,5 +70,12 @@ time:
       one: "second"
       other: "seconds"
 usage-grant: "§eUsage: §f/grant [menu|me] §7or §f/grant <player> <group>"
-usage-token: "§eUsage: §f/token <give|auto|temp> <player> <group> [time]"
+usage-token: "&eUsage: &f/token <give|auto|temp|set|add|take> <player> <group> [amount/time]"
 help-grant-me: "§e• /grant me §7- token balance"
+invalid-number: "&cInvalid number."
+not-enough-tokens: "&cPlayer {player} does not have enough tokens for group {group}."
+token-set: "&aTokens set: player &e{player}&a, group &e{group}&a, amount &e{amount}&a."
+token-added: "&aTokens added: player &e{player}&a, group &e{group}&a, added &e{amount}&a."
+token-taken: "&aTokens taken: player &e{player}&a, group &e{group}&a, taken &e{amount}&a."
+toggle-disabled-receiver: "&cThis player has disabled gift receiving."
+toggle-off: "&cThis player has disabled gift receiving."
