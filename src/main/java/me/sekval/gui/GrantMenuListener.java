@@ -24,11 +24,6 @@ public class GrantMenuListener implements Listener {
     private final NamespacedKey KEY_GROUP;
     private final NamespacedKey KEY_TARGET;
 
-    // Навигационные слоты (нижняя строка)
-    private static final int SLOT_PREV = 45;
-    private static final int SLOT_BACK = 49;
-    private static final int SLOT_NEXT = 53;
-
     // Анти-спам: не даём кликами заспамить выдачу (и случайно "дюпнуть" токены).
     // Ключ: UUID выдающего, значение: timestamp последнего клика
     private final Map<java.util.UUID, Long> clickCooldown = new HashMap<>();
@@ -58,8 +53,12 @@ public class GrantMenuListener implements Listener {
         int slot = e.getRawSlot();
         GrantMenu menu = new GrantMenu(plugin);
 
+        int prevSlot = plugin.getGui().get().getInt((holder.getType() == GuiType.GROUPS ? "groups" : "players") + ".items.prev.slot", 45);
+        int nextSlot = plugin.getGui().get().getInt((holder.getType() == GuiType.GROUPS ? "groups" : "players") + ".items.next.slot", 53);
+        int backSlot = plugin.getGui().get().getInt((holder.getType() == GuiType.GROUPS ? "groups" : "players") + ".items.back.slot", 49);
+
         // ========== NAV ==========
-        if (slot == SLOT_PREV) {
+        if (slot == prevSlot) {
             if (holder.getType() == GuiType.GROUPS) {
                 menu.openGroupMenu(player, holder.getPage() - 1);
                 return;
@@ -70,7 +69,7 @@ public class GrantMenuListener implements Listener {
             }
         }
 
-        if (slot == SLOT_NEXT) {
+        if (slot == nextSlot) {
             if (holder.getType() == GuiType.GROUPS) {
                 menu.openGroupMenu(player, holder.getPage() + 1);
                 return;
@@ -81,7 +80,7 @@ public class GrantMenuListener implements Listener {
             }
         }
 
-        if (slot == SLOT_BACK) {
+        if (slot == backSlot) {
             if (holder.getType() == GuiType.PLAYERS) {
                 menu.openGroupMenu(player, 1);
                 return;
@@ -127,6 +126,11 @@ public class GrantMenuListener implements Listener {
         Player target = Bukkit.getPlayerExact(targetName);
         if (target == null) {
             player.sendMessage(plugin.getLang().get("player-not-found"));
+            return;
+        }
+
+        if (!plugin.getTokenManager().isGiftsEnabled(target.getUniqueId())) {
+            player.sendMessage(plugin.getLang().get("target-toggle-off"));
             return;
         }
 
@@ -197,6 +201,9 @@ public class GrantMenuListener implements Listener {
 
             // Сохраняем в LP
             plugin.getLuckPerms().getUserManager().saveUser(targetUser);
+
+            // Статистика (сколько раз дарили)
+            plugin.getTokenManager().addGrantSize(player.getUniqueId(), groupName, 1);
 
             // Лог
             plugin.logGrant(player.getName(), target.getName(), groupName, "GUI");

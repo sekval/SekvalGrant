@@ -1,5 +1,6 @@
 package me.sekval.commands.tab;
 
+import me.sekval.SekvalGrant;
 import org.bukkit.Bukkit;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
@@ -7,7 +8,6 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import me.sekval.SekvalGrant;
 
 public class GrantTabCompleter implements TabCompleter {
 
@@ -36,8 +36,15 @@ public class GrantTabCompleter implements TabCompleter {
                 suggestions.add("me");
             }
 
+            if (sender.hasPermission("sekvalgrant.grant.toggle") || sender.hasPermission("sekvalgrant.toggle")) {
+                suggestions.add("toggle");
+            }
+
             if (sender.hasPermission("sekvalgrant.grant")) {
                 for (Player p : Bukkit.getOnlinePlayers()) {
+                    if (sender instanceof Player sp && sp.getUniqueId().equals(p.getUniqueId())) continue;
+                    // ВАЖНО: тут теперь не трогаем storage на каждую клавишу TAB
+                    if (!plugin.getTokenManager().isGiftsEnabledCached(p.getUniqueId())) continue;
                     suggestions.add(p.getName());
                 }
             }
